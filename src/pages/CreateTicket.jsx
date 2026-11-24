@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 
-function CreateTicket({ onCreateTicket }) {
+function CreateTicket({ onCreateTicket, notify }) {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
@@ -31,10 +31,16 @@ function CreateTicket({ onCreateTicket }) {
       setTitle("");
       setDescription("");
 
+      notify("Ticket created successfully.", "success");
       navigate("/tickets");
     } catch (err) {
       console.error("Create ticket error:", err);
-      setError(err.message || "Failed to create ticket.");
+
+      const message =
+        err.message || "Failed to create ticket.";
+
+      setError(message);
+      notify(message, "error");
     } finally {
       setLoading(false);
     }
@@ -49,23 +55,29 @@ function CreateTicket({ onCreateTicket }) {
 
       <form className="ticket-form" onSubmit={handleSubmit}>
         <label htmlFor="title">Ticket Title</label>
+
         <input
           id="title"
           type="text"
           placeholder="Enter ticket title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          disabled={loading}
         />
 
         <label htmlFor="description">Description</label>
+
         <textarea
           id="description"
           placeholder="Describe your issue..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          disabled={loading}
         />
 
-        {error && <p className="error-message">{error}</p>}
+        {error && (
+          <p className="error-message">{error}</p>
+        )}
 
         <button type="submit" disabled={loading}>
           {loading ? "Creating..." : "Create Ticket"}

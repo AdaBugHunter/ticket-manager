@@ -1,35 +1,73 @@
 
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import StatCard from "../components/StatCard";
 import TicketTable from "../components/TicketTable";
 
-function Dashboard({ tickets = [] }) {
+// Normalize values for comparison
+function normalize(value) {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
+function Dashboard({
+  tickets = [],
+  onDelete,
+  onEdit,
+  notify
+}) {
   const navigate = useNavigate();
 
-  // Calculate ticket summary
+  // Search and filter states
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("All");
+  const [priority, setPriority] = useState("All");
+
+  // Calculate dashboard statistics
   const totalTickets = tickets.length;
 
   const openTickets = tickets.filter(
-    (ticket) => ticket.status === "Open"
+    (ticket) => normalize(ticket.status) === "open"
   ).length;
 
   const inProgressTickets = tickets.filter(
-    (ticket) => ticket.status === "In Progress"
+    (ticket) => normalize(ticket.status) === "in_progress"
   ).length;
 
   const resolvedTickets = tickets.filter(
-    (ticket) => ticket.status === "Resolved"
+    (ticket) => normalize(ticket.status) === "resolved"
   ).length;
 
-  // Get latest 5 tickets
-  const recentTickets = [...tickets]
-    .sort((a, b) => {
-      return (
-        new Date(b.created_at) - new Date(a.created_at)
-      );
-    })
-    .slice(0, 5);
+  // Search and filter tickets
+  const filteredTickets = tickets.filter((ticket) => {
+
+    const matchesSearch = normalize(ticket.title)
+      .includes(normalize(search));
+
+    const matchesStatus =
+      status === "All" ||
+      normalize(ticket.status) === normalize(status);
+
+    const matchesPriority =
+      priority === "All" ||
+      normalize(ticket.priority) === normalize(priority);
+
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesPriority
+    );
+  });
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearch("");
+    setStatus("All");
+    setPriority("All");
+  };
 
   return (
     <div className="dashboard">
@@ -41,12 +79,12 @@ function Dashboard({ tickets = [] }) {
           <p>Manage and track all support requests.</p>
         </div>
 
-        <button onClick={() => navigate("/tickets")}>
-          View All Tickets
+        <button onClick={() => navigate("/create")}>
+          + Create Ticket
         </button>
       </div>
 
-      {/* Summary Cards */}
+      {/* Statistics */}
       <div className="stats-container">
 
         <StatCard
@@ -75,13 +113,54 @@ function Dashboard({ tickets = [] }) {
 
       </div>
 
-      {/* Recent Tickets Section */}
+      {/* Search and Filters */}
+      <div className="ticket-filters">
+
+        <input
+          type="text"
+          placeholder="Search tickets by title..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="All">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+
+        <select
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+        >
+          <option value="All">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+
+        <button
+          className="clear-filter"
+          onClick={clearFilters}
+        >
+          Clear
+        </button>
+
+      </div>
+
+      {/* Ticket Table */}
       <div className="recent-tickets">
 
         <div className="section-header">
           <div>
-            <h2>Recent Tickets</h2>
-            <p>Latest support requests</p>
+            <h2>All Tickets</h2>
+            <p>
+              {filteredTickets.length} of {totalTickets} tickets
+            </p>
           </div>
 
           <button onClick={() => navigate("/tickets")}>
@@ -89,24 +168,29 @@ function Dashboard({ tickets = [] }) {
           </button>
         </div>
 
-        {recentTickets.length > 0 ? (
-          <TicketTable
-            tickets={recentTickets}
-            onViewTicket={(id) =>
-              navigate(`/tickets/${id}`)
-            }
+        {filteredTickets.length > 0 ? (
+
+         <TicketTable
+            tickets={filteredTickets}
+            onDelete={onDelete}
+            onEdit={onEdit}
+            notify={notify}
           />
+
         ) : (
+
           <div className="empty-state">
             <h3>No Tickets Found</h3>
+
             <p>
-              There are currently no tickets in the database.
+              No tickets match your search or selected filters.
             </p>
 
-            <button onClick={() => navigate("/create")}>
-              Create Your First Ticket
+            <button onClick={clearFilters}>
+              Clear Filters
             </button>
           </div>
+
         )}
 
       </div>

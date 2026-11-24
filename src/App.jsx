@@ -9,12 +9,23 @@ import {
 } from "./api/ticketApi";
 
 import AppRoutes from "./routes/AppRoutes";
+import Toast from "./components/Toast";
 import "./App.css";
 
 function App() {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
+
+  // Shared notification function
+  const notify = (message, type = "success") => {
+    setToast({
+      message,
+      type,
+      id: Date.now(),
+    });
+  };
 
   // Fetch tickets
   const fetchTickets = async () => {
@@ -23,7 +34,6 @@ function App() {
       setError("");
 
       const data = await getTickets();
-
       setTickets(data);
     } catch (err) {
       console.error("Fetch tickets error:", err);
@@ -80,31 +90,37 @@ function App() {
 
   return (
     <>
-      {/* Loading message */}
       {loading && (
         <div className="app-notice">
           Loading tickets...
         </div>
       )}
 
-      {/* Error message */}
       {!loading && error && (
         <div className="app-error">
           <p>{error}</p>
-
           <button onClick={fetchTickets}>
             Try Again
           </button>
         </div>
       )}
 
-      {/* Application always renders */}
       <AppRoutes
         tickets={tickets}
         onCreateTicket={handleCreateTicket}
         onUpdateTicket={handleUpdateTicket}
         onDeleteTicket={handleDeleteTicket}
+        notify={notify}
       />
+
+      {toast && (
+        <Toast
+          key={toast.id}
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </>
   );
 }

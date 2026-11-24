@@ -12,15 +12,22 @@ function AppRoutes({
   tickets,
   onCreateTicket,
   onUpdateTicket,
-  onDeleteTicket
+  onDeleteTicket,
+  notify,
 }) {
   return (
     <Routes>
       <Route element={<Layout />}>
-        
         <Route
           path="/"
-          element={<Dashboard tickets={tickets} />}
+          element={
+            <Dashboard
+              tickets={tickets}
+              onDelete={onDeleteTicket}
+              onEdit={onUpdateTicket}
+              notify={notify}
+            />
+          }
         />
 
         <Route
@@ -30,6 +37,7 @@ function AppRoutes({
               tickets={tickets}
               onDelete={onDeleteTicket}
               onEdit={onUpdateTicket}
+              notify={notify}
             />
           }
         />
@@ -39,6 +47,7 @@ function AppRoutes({
           element={
             <CreateTicket
               onCreateTicket={onCreateTicket}
+              notify={notify}
             />
           }
         />
@@ -50,6 +59,7 @@ function AppRoutes({
               tickets={tickets}
               onDelete={onDeleteTicket}
               onEdit={onUpdateTicket}
+              notify={notify}
             />
           }
         />
@@ -58,7 +68,6 @@ function AppRoutes({
           path="*"
           element={<Navigate to="/" replace />}
         />
-
       </Route>
     </Routes>
   );

@@ -3,8 +3,14 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import StatusBadge from "../components/StatusBadge";
 import PriorityBadge from "../components/PriorityBadge";
+import TicketActions from "../components/TicketActions";
 
-function TicketDetails({ tickets = [], onDelete, onEdit }) {
+function TicketDetails({
+  tickets = [],
+  onDelete,
+  onEdit,
+  notify,
+}) {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -35,58 +41,8 @@ function TicketDetails({ tickets = [], onDelete, onEdit }) {
     );
   }
 
-  // DELETE ticket
-  const handleDelete = async () => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this ticket?"
-    );
-
-    if (!confirmDelete) return;
-
-    try {
-      await onDelete(ticket.id);
-      navigate("/tickets");
-    } catch (error) {
-      alert(error.message || "Failed to delete ticket.");
-    }
-  };
-
-  // EDIT ticket
-  const handleEdit = async () => {
-    const newTitle = window.prompt(
-      "Enter ticket title:",
-      ticket.title
-    );
-
-    if (newTitle === null) return;
-
-    const newDescription = window.prompt(
-      "Enter ticket description:",
-      ticket.description || ""
-    );
-
-    if (newDescription === null) return;
-
-    if (!newTitle.trim() || !newDescription.trim()) {
-      alert("Title and description cannot be empty.");
-      return;
-    }
-
-    try {
-      await onEdit(ticket.id, {
-        title: newTitle.trim(),
-        description: newDescription.trim(),
-      });
-
-      alert("Ticket updated successfully.");
-    } catch (error) {
-      alert(error.message || "Failed to update ticket.");
-    }
-  };
-
   return (
     <div className="page-content detail-page">
-
       <button
         className="back-button"
         onClick={() => navigate("/tickets")}
@@ -105,19 +61,13 @@ function TicketDetails({ tickets = [], onDelete, onEdit }) {
         </div>
 
         <div className="detail-actions">
-          <button
-            className="primary-button"
-            onClick={handleEdit}
-          >
-            Edit Ticket
-          </button>
-
-          <button
-            className="danger-button"
-            onClick={handleDelete}
-          >
-            Delete
-          </button>
+          <TicketActions
+            ticket={ticket}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            notify={notify}
+            onDeleted={() => navigate("/tickets")}
+          />
         </div>
       </div>
 
@@ -127,7 +77,6 @@ function TicketDetails({ tickets = [], onDelete, onEdit }) {
       </div>
 
       <div className="detail-grid">
-
         <div className="detail-card description-card">
           <h3>Description</h3>
 
@@ -171,7 +120,6 @@ function TicketDetails({ tickets = [], onDelete, onEdit }) {
             <strong>{formatDate(ticket.updated_at)}</strong>
           </div>
         </div>
-
       </div>
     </div>
   );
